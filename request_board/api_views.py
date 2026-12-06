@@ -20,6 +20,7 @@ from rest_framework.parsers import JSONParser, get_encoding
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from jurnal.api_auth import SignedTokenAuthentication
 from request_board.api_exceptions import handle_domain_exceptions
 from request_board.forms import BoardFilterForm
 from request_board.models import Request, RequestCreationKey, RequestOffer
@@ -189,7 +190,7 @@ def _handle_request_list_post(request):
 
 @never_cache
 @api_view(["GET", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsRequestOwnerOrReadOnly])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions
@@ -202,7 +203,7 @@ def request_list(request):
 
 @never_cache
 @api_view(["GET"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsAuthenticated])
 @handle_domain_exceptions
 def request_creation_status(request, key):
@@ -225,7 +226,7 @@ def request_creation_status(request, key):
 
 @never_cache
 @api_view(["GET", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsRequestOwnerOrReadOnly])
 @handle_domain_exceptions
 def request_detail(request, request_id: int):
@@ -281,7 +282,7 @@ def _handle_request_offer_list_post(request, food_request: Request):
 
 @never_cache
 @api_view(["GET", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([CanAccessRequestOffers])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions
@@ -297,7 +298,7 @@ def request_offer_list(request, request_id: int):
 
 @never_cache
 @api_view(["GET"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsRequestOwner])
 @handle_domain_exceptions
 def request_offer_detail(request, request_id: int, offer_id: int):
@@ -317,7 +318,7 @@ def request_offer_detail(request, request_id: int, offer_id: int):
 
 
 @api_view(["PATCH"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsRequestOwner])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions
@@ -338,7 +339,7 @@ def request_selection(request, request_id: int):
 
 
 @api_view(["PATCH"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsRequestOwner])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions
