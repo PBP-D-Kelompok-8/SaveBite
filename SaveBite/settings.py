@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+from corsheaders.defaults import default_headers
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -92,6 +93,10 @@ if PRODUCTION:
         for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
         if origin.strip()
     ]
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "idempotency-key",
+]
 
 ROOT_URLCONF = 'SaveBite.urls'
 
