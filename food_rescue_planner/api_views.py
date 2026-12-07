@@ -14,6 +14,7 @@ from rest_framework.decorators import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from jurnal.api_auth import SignedTokenAuthentication
 from jurnal.services import (
     delete_log_from_rescue_plan,
     sync_log_from_rescue_plan,
@@ -30,7 +31,7 @@ from .api_serializers import (
 
 @never_cache
 @api_view(["GET", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsAuthenticated])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions
@@ -68,7 +69,7 @@ def rescue_plan_list(request):
 
 @never_cache
 @api_view(["GET", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsAuthenticated])
 @parser_classes([StrictJSONParser])
 @handle_domain_exceptions

@@ -220,12 +220,93 @@ class TokenAuthTests(FoodLogAPITestBase):
     def test_login_returns_token_and_token_works_for_reads_and_writes(self):
         r = self.login()
         self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["user_id"], self.user.pk)
+        self.assertEqual(r.data["username"], self.user.username)
         client = self.token_client(r.data["token"])
         self.assertEqual(client.get(self.list_url).data["count"], 1)
         created = client.post(self.list_url, self.payload, format="json")
         self.assertEqual(created.status_code, 201)
         self.assertEqual(FoodLog.objects.get(pk=created.data["id"]).user, self.user)
         self.assertEqual(client.get(self.other_detail_url).status_code, 404)
+
+    def test_register_and_me_endpoints(self):
+        register_url = "/api/v1/auth/register/"
+        me_url = "/api/v1/auth/me/"
+
+        # Anonymous /me/ is 401
+        self.assertEqual(self.client.get(me_url).status_code, 401)
+
+        # Duplicate username fails
+        dup = self.client.post(
+            register_url,
+            {"username": "alice", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(dup.status_code, 400)
+        self.assertIn("username", dup.data)
+
+        # Mismatched password_confirm fails
+        mismatch = self.client.post(
+            register_url,
+            {
+                "username": "charlie",
+                "password": "StrongPassword123!",
+                "password_confirm": "Different123!",
+            },
+            format="json",
+        )
+        self.assertEqual(mismatch.status_code, 400)
+        self.assertIn("password_confirm", mismatch.data)
+
+        # Valid registration returns 201 + token + user_id + username
+        reg = self.client.post(
+            register_url,
+            {
+                "username": "charlie",
+                "password": "StrongPassword123!",
+                "password_confirm": "StrongPassword123!",
+            },
+            format="json",
+        )
+        self.assertEqual(reg.status_code, 201)
+        self.assertEqual(reg.data["username"], "charlie")
+        self.assertIsInstance(reg.data["user_id"], int)
+        self.assertTrue(reg.data["token"])
+
+        # Token works on /me/
+        client = self.token_client(reg.data["token"])
+        me_resp = client.get(me_url)
+        self.assertEqual(me_resp.status_code, 200)
+        self.assertEqual(me_resp.data, {
+            "user_id": reg.data["user_id"],
+            "username": "charlie",
+        })
+
+    def test_token_works_across_request_board_planner_and_resep_komunitas(self):
+        token = self.login().data["token"]
+        client = self.token_client(token)
+
+        # Request Board: mine=true requires auth
+        rb_resp = client.get("/api/v1/requests/", {"mine": "true"})
+        self.assertEqual(rb_resp.status_code, 200)
+
+        # Food Rescue Planner: list requires auth
+        planner_resp = client.get("/api/v1/rescue-plans/")
+        self.assertEqual(planner_resp.status_code, 200)
+
+        # Resep Komunitas: POST requires auth and no CSRF with token
+        resep_resp = client.post(
+            "/api/v3/recipes/",
+            {
+                "title": "Nasi Goreng Sisa",
+                "main_ingred": "Nasi",
+                "description": "Enak dan hemat",
+                "ingredients": "Nasi, telur, kecap",
+                "steps": "Tumis semua bahan",
+            },
+            format="json",
+        )
+        self.assertEqual(resep_resp.status_code, 201)
 
     def test_wrong_password_and_unknown_user(self):
         self.assertEqual(self.login(password="nope").status_code, 400)
