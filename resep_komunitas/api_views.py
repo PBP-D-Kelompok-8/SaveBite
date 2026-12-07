@@ -6,13 +6,15 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
 
+from jurnal.api_auth import SignedTokenAuthentication
+
 from .models import CommunityRecipe
 from .serializers import CommunityRecipeSerializer
 from .permissions import IsAuthorOrReadOnly
 
 
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsAuthorOrReadOnly])
 def recipe_list_api(request):
 
@@ -50,7 +52,7 @@ def recipe_list_api(request):
 
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, SignedTokenAuthentication])
 @permission_classes([IsAuthorOrReadOnly])
 def recipe_detail_api(request, pk):
 
