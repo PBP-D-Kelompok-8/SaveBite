@@ -66,6 +66,7 @@ Setiap modul dikembangkan secara independen dan memenuhi standar implementasi CR
   - **Delete:** Menghapus resep dari daftar bookmark.
 
 ### 2. Food Rescue Planner — Mutia
+**Dokumentasi modul:** [README Food Rescue Planner](food_rescue_planner/README.md).
 **Deskripsi:** Perencana aksi untuk menyelamatkan bahan makanan dengan target dan metode yang jelas (misal: dimasak, diawetkan).
 - **Model Dasar:** Menyimpan nama bahan, jumlah, target tanggal, metode aksi, dan status progres (*On Going, Success, Failed*).
 - **Fitur CRUD:**
