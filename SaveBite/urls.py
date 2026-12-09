@@ -37,6 +37,6 @@ urlpatterns = [
 
     path("api/v1/", include("jurnal.api_urls")),
     path('api/v1/katalog/', include('katalog.api_urls')),
-    path('api/v3/', include('resep_komunitas.api_urls')),
+    path('api/v1/', include('resep_komunitas.api_urls')),
 ]
 
